@@ -1,0 +1,23 @@
+[project]
+name = "python-example-webapp"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+hello = "python_example_webapp.main:main"
+
+[build-system]
+requires = [ "flit-core" ]
+build-backend = "flit_core.buildapi"
+
+[dependency-groups]
+dev = [
+    "flake8>=7.3.0",
+    "pylsp-mypy>=0.7.0",
+    "pytest>=9.0.1",
+    "python-lsp-black>=2.0.0",
+    "python-lsp-server>=1.13.2",
+]

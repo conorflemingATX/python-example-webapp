@@ -25,6 +25,7 @@
 
   outputs =
     {
+      self,
       nixpkgs,
       pyproject-nix,
       uv2nix,
@@ -105,5 +106,36 @@
               package = pythonSet.${pname};
             };
           });
+
+      apps = forAllSystems (system:
+        {
+          default = {
+            type = "app";
+            program = "${self.packages.${system}.default}/bin/hello";
+          };
+        });
+
+      nixosModules = {
+        default = { config, lib, pkgs, ... }:
+          {
+            options.services.python-example-webapp = {
+              enable = lib.mkEnableOption "python-example-webapp";
+            };
+
+            config = lib.mkIf config.services.python-example-webapp.enable {
+              systemd.services.example-python-webapp = {
+                description = "";
+                wantedBy = ["multi-user.target"];
+                after = ["network.target"];
+                serviceConfig = {
+                  ExecStart = "${self.packages.${pkgs.system}.default}/bin/hello";
+                  Restart = "always";
+                  Type = "simple";
+                  DynamicUser = "yes";
+                };
+              };
+            };
+          };
+      };
     };
 }
